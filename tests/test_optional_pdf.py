@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import textwrap
@@ -18,6 +19,11 @@ SCRIPT = textwrap.dedent("""
 
     assert render.weasyprint is None
 
+    # HTML of a stamped CFDI includes the TimbreFiscalDigital QR code, which needs Pillow
+    from satcfdi.cfdi import CFDI
+    invoice = CFDI.from_file(sys.argv[1])
+    assert "data:image/png;base64" in render.html_str(invoice)
+
     for fn in (lambda: render.pdf_bytes(None), lambda: render.pdf_write(None, target=None)):
         try:
             fn()
@@ -30,9 +36,13 @@ SCRIPT = textwrap.dedent("""
 """)
 
 
+current_dir = os.path.dirname(__file__)
+
+
 def test_import_without_weasyprint():
+    xml_file = os.path.join(current_dir, "cfdi_ejemplos", "comprobante40", "cfdv40-ejemplo-signed-tfd.xml")
     result = subprocess.run(
-        [sys.executable, "-c", SCRIPT],
+        [sys.executable, "-c", SCRIPT, xml_file],
         capture_output=True,
         text=True,
     )
