@@ -87,7 +87,6 @@ setuptools.setup(
     install_requires=[
         'jinja2 >= 3.0.0',
         'lxml >= 4.9.0',
-        'weasyprint >= 57.0',
         'requests >= 2.0.0',
         'cryptography >= 43.0.3',
         'pytz >= 2022.5',
@@ -108,10 +107,14 @@ setuptools.setup(
     #     'test': test_deps,
     # },
     extras_require={
+        'pdf': [
+            'weasyprint >= 57.0'
+        ],
         'test': [
             'coverage',
             'pytest',
-            'PyYAML'
+            'PyYAML',
+            'weasyprint >= 57.0'
         ],
         'docs': [
             'Sphinx >= 5.3.0',

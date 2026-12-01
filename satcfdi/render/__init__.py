@@ -9,8 +9,15 @@ try:
     import weasyprint
 
     PDF_CSS = weasyprint.CSS(string="@page {margin: 1.0cm 1.27cm 1.1cm 0.85cm;}")
-except OSError as ex:
+except ImportError:
     weasyprint = None
+    WEASYPRINT_ERROR = "weasyprint is not installed, install it with: pip install \"satcfdi[pdf]\""
+except OSError:
+    weasyprint = None
+    WEASYPRINT_ERROR = (
+        "weasyprint is installed but could not load its system libraries (Pango), "
+        "see https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation"
+    )
 
 MAIN_TEMPLATE = DefaultCFDIEnvironment.get_template("_main.html")
 BODY_TEMPLATE = DefaultCFDIEnvironment.get_template("_body.html")
@@ -45,7 +52,7 @@ def html_str(xlm: XElement | Sequence[XElement], template=MAIN_TEMPLATE) -> str:
 
 def pdf_write(xlm: XElement | Sequence[XElement], target, template=MAIN_TEMPLATE):
     if weasyprint is None:
-        raise ImportError("weasyprint is not installed")
+        raise ImportError(WEASYPRINT_ERROR)
 
     weasyprint.HTML(string=html_str(xlm, template=template)).write_pdf(
         target=target,
@@ -55,7 +62,7 @@ def pdf_write(xlm: XElement | Sequence[XElement], target, template=MAIN_TEMPLATE
 
 def pdf_bytes(xlm: XElement | Sequence[XElement], template=MAIN_TEMPLATE) -> bytes:
     if weasyprint is None:
-        raise ImportError("weasyprint is not installed")
+        raise ImportError(WEASYPRINT_ERROR)
 
     return weasyprint.HTML(string=html_str(xlm, template=template)).write_pdf(
         stylesheets=[PDF_CSS]
