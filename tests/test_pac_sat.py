@@ -87,11 +87,31 @@ def test_pac_sat_cfdi():
                 'SOAPAction': 'http://tempuri.org/IConsultaCFDIService/Consulta',
                 'User-Agent': __version__.__user_agent__,
             },
-            'verify': False
+            'verify': False,
+            'timeout': (30, 180),
         }
 
     assert res == {'CodigoEstatus': 'S - Comprobante obtenido satisfactoriamente.', 'EsCancelable': 'No cancelable', 'Estado': 'Vigente', 'EstatusCancelacion': None,
                    'ValidacionEFOS': '200'}
+
+
+def test_pac_sat_timeout():
+    cfdi = CFDI({
+        "Emisor": {"Rfc": 'RFC_EMISOR'},
+        "Receptor": {"Rfc": 'RFC_RECEPTOR'},
+        "Total": Decimal('1.00'),
+        "Complemento": {"TimbreFiscalDigital": {"UUID": "6114cfd0-87d2-45b8-99b1-7c19475c9cda"}}
+    })
+
+    for timeout in (5, (1, 2), None):
+        sat_service = SAT(environment=Environment.TEST, timeout=timeout)
+        with mock.patch('requests.post', side_effect=requests.Timeout) as mk:
+            try:
+                sat_service.status(cfdi)
+                assert False, "requests.Timeout should propagate"
+            except requests.Timeout:
+                pass
+            assert mk.call_args.kwargs['timeout'] == timeout
 
 
 def test_listado69b():

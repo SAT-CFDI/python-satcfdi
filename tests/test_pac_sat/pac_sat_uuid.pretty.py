@@ -59,5 +59,6 @@
              'Cache-Control': 'no-cache',
              'Content-type': 'text/xml;charset="utf-8"',
              'SOAPAction': 'http://DescargaMasivaTerceros.sat.gob.mx/ISolicitaDescargaService/SolicitaDescargaFolio'},
+ 'timeout': (30, 180),
  'url': 'https://cfdidescargamasivasolicitud.clouda.sat.gob.mx/SolicitaDescargaService.svc',
  'verify': True}

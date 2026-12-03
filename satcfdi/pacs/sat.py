@@ -187,7 +187,8 @@ def _refresh_listado_69(connection: sqlite3.Connection, lista: TaxpayerStatusLis
     try:
         request = requests.get(
             url = LISTADO_69_BASE_URL + path,
-            headers = {"User-Agent": __version__.__user_agent__}
+            headers = {"User-Agent": __version__.__user_agent__},
+            timeout = 60,
         )
 
         if request.status_code != 200:
@@ -488,12 +489,20 @@ class _RetenDescargaMasiva(_CFDIDescargaMasiva):
 class SAT(PAC):
     RFC = "SAT970701NN3"
 
-    def __init__(self, signer: Signer = None, environment=Environment.PRODUCTION):
+    def __init__(self, signer: Signer = None, environment=Environment.PRODUCTION, timeout=(30, 180)):
+        """
+        :param signer: FIEL used to authenticate against the SAT web services
+        :param environment: SAT environment
+        :param timeout: timeout in seconds for every HTTP request made to the SAT, as accepted by
+            ``requests`` (a number, or a ``(connect, read)`` tuple). Without it a request could hang forever
+            when the SAT accepts the connection but never answers. Use ``None`` to wait indefinitely.
+        """
         self.signer = signer
         super().__init__(environment)
         self.token_comprobante = None
         self.token_retencion = None
         self.wait_time = 60
+        self.timeout = timeout
 
     def _get_headers(self, soap_action, needs_token_fn) -> dict:
         headers = {
@@ -512,7 +521,8 @@ class SAT(PAC):
             url=soap_url,
             data=data,
             headers=self._get_headers(soap_action, needs_token_fn=needs_token_fn),
-            verify=verify
+            verify=verify,
+            timeout=self.timeout,
         )
 
         if not response.ok:
@@ -603,7 +613,7 @@ class SAT(PAC):
             'rfcReceptor': rfc_receptor
         }
 
-        res = requests.get('https://prodretencionverificacion.clouda.sat.gob.mx/Home/ConsultaRetencion', params)
+        res = requests.get('https://prodretencionverificacion.clouda.sat.gob.mx/Home/ConsultaRetencion', params, timeout=self.timeout)
 
         if res.status_code == 200:
             soup = BeautifulSoup(res.text, 'html.parser')
@@ -1151,7 +1161,8 @@ class SAT(PAC):
                 url=f"https://rdc.sat.gob.mx/rccf/{path}.cer",
                 headers={
                     "User-Agent": __version__.__user_agent__
-                }
+                },
+                timeout=self.timeout,
             )
             if r.status_code == 200:
                 cert_data = r.content
