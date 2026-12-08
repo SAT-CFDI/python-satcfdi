@@ -211,9 +211,23 @@ def _refresh_listado_69(connection: sqlite3.Connection, lista: TaxpayerStatusLis
             (lista.value, time.time())
         )
 
+def _listado_69_db(cache_dir=None):
+    if cache_dir is None:
+        return LISTADO_69_DB
+    os.makedirs(cache_dir, exist_ok=True)
+    return os.path.join(cache_dir, 'Listado_69.db')
+
+
+def _listado_69b_json(cache_dir=None):
+    if cache_dir is None:
+        return LISTADO_COMPLETO_69B_JSON
+    os.makedirs(cache_dir, exist_ok=True)
+    return os.path.join(cache_dir, 'Listado_Completo_69-B.json')
+
+
 @cache
-def _init_and_load_listado_69(refresh_time):
-    connection = sqlite3.connect(LISTADO_69_DB, check_same_thread=False)
+def _init_and_load_listado_69(db_path, refresh_time):
+    connection = sqlite3.connect(db_path, check_same_thread=False)
     try:
         _init_listado_69_db(connection)
 
@@ -226,7 +240,7 @@ def _init_and_load_listado_69(refresh_time):
     finally:
         connection.close()
 
-def _get_listado_69(refresh_time=REFRESH_TIME):
+def _get_listado_69(refresh_time=REFRESH_TIME, cache_dir=None):
     """
     Retrieve the csvs that, altogether, make the lista 69. Update the list if
     enough time has happened between the first fetch. This data will be stored 
@@ -234,19 +248,21 @@ def _get_listado_69(refresh_time=REFRESH_TIME):
 
     The caller must close the returned connection. On failure, close it here.
     """
-    _init_and_load_listado_69(refresh_time)
-    return sqlite3.connect(LISTADO_69_DB, check_same_thread = False)
+    db_path = _listado_69_db(cache_dir)
+    _init_and_load_listado_69(db_path, refresh_time)
+    return sqlite3.connect(db_path, check_same_thread = False)
 
 
-def _get_listado_69b(refresh_time=REFRESH_TIME):
+def _get_listado_69b(refresh_time=REFRESH_TIME, cache_dir=None):
     """Load fresh local data, or download and save an updated list."""
+    json_path = _listado_69b_json(cache_dir)
     try:
-        updated_at = os.path.getmtime(LISTADO_COMPLETO_69B_JSON)
+        updated_at = os.path.getmtime(json_path)
     except FileNotFoundError:
         updated_at = None
 
     if updated_at is not None and time.time() <= updated_at + refresh_time:
-        return _load_listado_69b()
+        return _load_listado_69b(json_path)
 
     response = requests.get(
         url="https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGAFF/Listado_completo_69-B.csv",
@@ -259,17 +275,17 @@ def _get_listado_69b(refresh_time=REFRESH_TIME):
     lines = response.content.decode('windows-1250').splitlines(keepends=True)
     reader = csv.reader(islice(lines, 3, None), delimiter=',', quotechar='"')
     listado = {row[1]: row[3] for row in reader}
-    _save_listado_69b(listado)
+    _save_listado_69b(listado, json_path)
     return listado
 
 
-def _save_listado_69b(data):
-    with open(LISTADO_COMPLETO_69B_JSON, "w", encoding="utf-8") as f:
+def _save_listado_69b(data, json_path):
+    with open(json_path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'), check_circular=False)
 
 
-def _load_listado_69b():
-    with open(LISTADO_COMPLETO_69B_JSON, "r", encoding="utf-8") as f:
+def _load_listado_69b(json_path):
+    with open(json_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -488,8 +504,13 @@ class _RetenDescargaMasiva(_CFDIDescargaMasiva):
 class SAT(PAC):
     RFC = "SAT970701NN3"
 
-    def __init__(self, signer: Signer = None, environment=Environment.PRODUCTION):
+    def __init__(self, signer: Signer = None, environment=Environment.PRODUCTION, cache_dir: str | os.PathLike = None):
+        """
+        :param cache_dir: folder where list_69 and list_69b keep the downloaded lists,
+            created if missing. Default None keeps them in the package folder.
+        """
         self.signer = signer
+        self.cache_dir = cache_dir
         super().__init__(environment)
         self.token_comprobante = None
         self.token_retencion = None
@@ -727,7 +748,7 @@ class SAT(PAC):
     def list_69(self, rfc: str) -> dict[TaxpayerStatusList69, str | None]:
         """
         Look up an RFC in the lists published by the SAT under Article 69 of the CFF.
-        The lists are downloaded on first use and cached locally for 15 days.
+        The lists are downloaded on first use and cached locally for 15 days, in ``cache_dir`` if given.
 
         :param rfc: RFC to look up, case and surrounding spaces are ignored
         :return: dict with each list where the RFC appears as key and its SUPUESTO text,
@@ -735,7 +756,7 @@ class SAT(PAC):
             Empty dict if the RFC is not in any list.
         :raises ResponseError: if a list cannot be downloaded and there is no previous data
         """
-        connection = _get_listado_69()
+        connection = _get_listado_69(cache_dir=self.cache_dir)
 
         try:
             rows = connection.execute(
@@ -752,7 +773,7 @@ class SAT(PAC):
 
 
     def list_69b(self, rfc: str) -> TaxpayerStatus | None:
-        listado = _get_listado_69b()
+        listado = _get_listado_69b(cache_dir=self.cache_dir)
         r = listado.get(rfc)
         if r:
             return TaxpayerStatus(r)

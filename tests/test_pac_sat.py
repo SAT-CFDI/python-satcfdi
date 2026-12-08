@@ -271,6 +271,91 @@ def test_listado69_never_loaded():
             _get_listado_69(refresh_time=-100000)
 
 
+def _listado_69b_request(*args, **kwargs):
+    with open(os.path.join(current_dir, 'pac_sat_responses', 'listado_69b.txt'), 'rb') as f:
+        return types.SimpleNamespace(status_code=200, content=f.read())
+
+
+def test_listado69_db_path_change_after_first_use(tmp_path):
+    # Changing the database path after a successful load must load the new file too,
+    # instead of opening an empty one (no such table: listado_69)
+    _init_and_load_listado_69.cache_clear()
+    with mock.patch('requests.get', _listado_69_request):
+        for folder in ('a', 'b'):
+            (tmp_path / folder).mkdir()
+            with mock.patch(f'{module}.pacs.sat.LISTADO_69_DB', str(tmp_path / folder / 'Listado_69.db')):
+                connection = _get_listado_69()
+                try:
+                    rows = connection.execute("SELECT lista FROM listado_69 WHERE rfc = 'CCC030303CCC'").fetchall()
+                finally:
+                    connection.close()
+                assert rows == [('cancelados',)]
+
+
+def test_sat_list_69_cache_dir(tmp_path):
+    # cache_dir does not exist yet, it is created on first use
+    cache_dir = tmp_path / 'cache'
+    default_db = tmp_path / 'default' / 'Listado_69.db'
+    with mock.patch(f'{module}.pacs.sat.LISTADO_69_DB', str(default_db)), \
+         mock.patch('requests.get', _listado_69_request):
+        sat_service = SAT(environment=Environment.TEST, cache_dir=str(cache_dir))
+        assert sat_service.list_69('CCC030303CCC') == {TaxpayerStatusList69.CANCELADOS: 'CANCELADOS'}
+
+    assert (cache_dir / 'Listado_69.db').exists()
+    assert not default_db.parent.exists()
+
+
+def test_sat_list_69b_cache_dir(tmp_path):
+    cache_dir = tmp_path / 'cache'
+    default_json = tmp_path / 'default' / 'Listado_Completo_69-B.json'
+    with mock.patch(f'{module}.pacs.sat.LISTADO_COMPLETO_69B_JSON', str(default_json)), \
+         mock.patch('requests.get', side_effect=_listado_69b_request) as request:
+        sat_service = SAT(environment=Environment.TEST, cache_dir=cache_dir)
+        assert sat_service.list_69b('AAA090909HHH') == TaxpayerStatus.SENTENCIA_FAVORABLE
+        # second call reads the file saved in cache_dir
+        assert sat_service.list_69b('AAA090909HHH') == TaxpayerStatus.SENTENCIA_FAVORABLE
+        request.assert_called_once()
+
+    assert (cache_dir / 'Listado_Completo_69-B.json').exists()
+    assert not default_json.parent.exists()
+
+
+def test_sat_cache_dir_not_shared(tmp_path):
+    _init_and_load_listado_69.cache_clear()
+    with mock.patch('requests.get', _listado_69_request):
+        for folder in ('a', 'b', 'a'):
+            sat_service = SAT(environment=Environment.TEST, cache_dir=tmp_path / folder)
+            assert sat_service.list_69('CCC030303CCC') == {TaxpayerStatusList69.CANCELADOS: 'CANCELADOS'}
+
+    assert (tmp_path / 'a' / 'Listado_69.db').exists()
+    assert (tmp_path / 'b' / 'Listado_69.db').exists()
+
+
+def test_sat_cache_dir_none_uses_default_paths(tmp_path):
+    import satcfdi.pacs.sat
+
+    package_dir = os.path.dirname(satcfdi.pacs.sat.__file__)
+    assert os.path.dirname(satcfdi.pacs.sat.LISTADO_69_DB) == package_dir
+    assert os.path.dirname(satcfdi.pacs.sat.LISTADO_COMPLETO_69B_JSON) == package_dir
+
+    default_db = tmp_path / 'Listado_69.db'
+    default_json = tmp_path / 'Listado_Completo_69-B.json'
+    sat_service = SAT(environment=Environment.TEST)
+    assert sat_service.cache_dir is None
+
+    _init_and_load_listado_69.cache_clear()
+    with mock.patch(f'{module}.pacs.sat.LISTADO_69_DB', str(default_db)), \
+         mock.patch('requests.get', _listado_69_request):
+        assert sat_service.list_69('CCC030303CCC') == {TaxpayerStatusList69.CANCELADOS: 'CANCELADOS'}
+
+    with mock.patch(f'{module}.pacs.sat.LISTADO_COMPLETO_69B_JSON', str(default_json)), \
+         mock.patch('requests.get', side_effect=_listado_69b_request):
+        assert sat_service.list_69b('AAA090909HHH') == TaxpayerStatus.SENTENCIA_FAVORABLE
+
+    assert default_db.exists()
+    assert default_json.exists()
+
+
 def test_sat_service_authentication():
     signer = get_signer('xiqb891116qe4')
 
