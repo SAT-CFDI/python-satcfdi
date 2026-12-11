@@ -115,4 +115,11 @@ ______________________
     sat_service = SAT()
     res = sat_service.list_69b('AAL081211JP0')
     assert res == TaxpayerStatus.DEFINITIVO
+
+Both lists are downloaded on first use and cached for 15 days in the package folder.
+If that folder is read-only, pass ``cache_dir`` to keep the cache somewhere else:
+
+.. code-block:: python
+
+    sat_service = SAT(cache_dir='/var/cache/satcfdi')
     
