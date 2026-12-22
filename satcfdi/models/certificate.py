@@ -40,6 +40,9 @@ REGIMEN_SOCIETARIOS = {
 }
 
 
+RFC_SAT = "SAT970701NN3"
+
+
 class CertificateType(Enum):
     Fiel = auto()
     CSD = auto()
@@ -153,11 +156,15 @@ class Certificate:
 
     @property
     def rfc_pac(self) -> RFC:
-        if nom_suc := self.branch_name:
+        # El SAT emite a su propio nombre los certificados de los PAC. La sucursal sola no basta:
+        # en un sello normal la escribe quien lo solicita.
+        if self.rfc == RFC_SAT and (nom_suc := self.branch_name):
             if nom_suc.startswith("PAC"):
                 return RFC(nom_suc[3:15])
             if nom_suc.startswith("MEGAPAC"):
                 return RFC(nom_suc[7:19])
+            if nom_suc == "Megapac":  # el del propio SAT desde 2024, ya sin RFC
+                return self.rfc
         raise CFDIError("Certificado no es PAC")
 
     @property
