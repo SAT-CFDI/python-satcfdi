@@ -55,7 +55,7 @@ class CertificateStore:
                 validate_date(parent_cert)
                 signing_cert = parent_cert
 
-        except (IndexError, InvalidSignature, ValueError) as ex:
+        except (IndexError, KeyError, InvalidSignature, ValueError) as ex:
             return False
 
     @classmethod

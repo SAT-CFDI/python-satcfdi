@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import csv
 import sqlite3
 import time
@@ -21,7 +22,7 @@ from bs4 import BeautifulSoup
 from abc import abstractmethod
 from enum import IntEnum, Enum
 from collections.abc import Sequence
-from ..exceptions import ResponseError
+from ..exceptions import CFDIError, ResponseError
 from ..models import Signer, Certificate
 from ..utils import iterate, StrEnum, parser
 from datetime import date, datetime, timedelta, timezone
@@ -720,15 +721,20 @@ class SAT(PAC):
         if not timbre["SelloCFD"] == seal:
             return False
 
-        cert_sat = self.recover_certificate(
-            no_certificado=timbre["NoCertificadoSAT"]
-        )
+        # El timbre solo vale si lo firmó un PAC con un certificado emitido por el SAT.
+        try:
+            cert_sat = self.recover_certificate(
+                no_certificado=timbre["NoCertificadoSAT"]
+            )
+            rfc_pac = cert_sat.rfc_pac
+        except (CFDIError, ValueError):
+            return False
 
-        if rfc_pac := timbre.get("RfcProvCertif"):
-            if not rfc_pac == cert_sat.rfc_pac:
-                return False
+        # El timbre 1.0 no lleva RfcProvCertif, en el 1.1 es obligatorio.
+        if stamp_version != "1.0" and not timbre.get("RfcProvCertif") == rfc_pac:
+            return False
 
-        if not verify_certificate(cert, at=stamp_date):
+        if not verify_certificate(cert_sat, at=stamp_date):
             return False
 
         if not verify_fn(
@@ -1161,6 +1167,10 @@ class SAT(PAC):
         )
 
     def recover_certificate(self, no_certificado: str | int) -> Certificate:
+        # El número puede venir de una factura ajena y con él se forman una URL y una ruta de disco.
+        if not re.fullmatch("[0-9]{20}", str(no_certificado)):
+            raise CFDIError(f"Número de certificado no válido: {no_certificado!r}")
+
         path = _certificate_path(no_certificado)
         file_name = os.path.join(current_dir, f"rdc.sat.gob.mx/rccf/{no_certificado}.cer")
 
