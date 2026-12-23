@@ -293,8 +293,8 @@ class Retenciones(CFDI):
         })
 
     def sign(self, signer: Signer):
-        self['NoCertificado'] = signer.certificate_number,
-        self['Certificado'] = signer.certificate_base64(),
+        self['NoCertificado'] = signer.certificate_number
+        self['Certificado'] = signer.certificate_base64()
         self['Sello'] = signer.sign_sha256(
             self.cadena_original().encode()
         )
