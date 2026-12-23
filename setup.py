@@ -89,7 +89,7 @@ setuptools.setup(
         'lxml >= 4.9.0',
         'requests >= 2.0.0',
         'cryptography >= 43.0.3',
-        'pytz >= 2022.5',
+        'pytz >= 2022.7',
         'xlsxwriter >= 3.0.0',
         'pyOpenSSL >= 22.0.0',
         'qrcode[pil] >= 8.2',

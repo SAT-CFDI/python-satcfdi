@@ -48,6 +48,10 @@ def codigo_postal_uso_horario(codigo_postal):
     return select('C756_c_CodigoPostal', codigo_postal)[4]
 
 
+def codigo_postal_estado(codigo_postal):
+    return select('C756_c_CodigoPostal', codigo_postal)[0]
+
+
 def split_at_upper(word: str):
     def split_at_upper_itr(word: str):
         piu = None
