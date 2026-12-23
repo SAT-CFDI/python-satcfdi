@@ -12,7 +12,7 @@ from .xslt import TRANSFORMS
 from ..exceptions import SchemaValidationError, CFDIError
 from ..models import CertificateStore, Certificate
 from ..utils import parser
-from ..catalogs import codigo_postal_uso_horario
+from ..catalogs import codigo_postal_estado, codigo_postal_uso_horario
 
 __all__ = [
     'SchemaCollector',
@@ -32,10 +32,17 @@ SAT_Certificate_Store = None
 
 HUSO_HORARIOS = {
     'Tiempo del Centro': "America/Mexico_City",
-    'Tiempo del Centro en Frontera': "America/Monterrey",
-    'Tiempo del Noroeste': "America/Matamoros",
-    'Tiempo del Pacífico': "America/La_Paz",
+    'Tiempo del Centro en Frontera': "America/Matamoros",
+    'Tiempo del Noroeste': "America/Tijuana",
+    'Tiempo del Pacífico': "America/Hermosillo",
     'Tiempo del Sureste': "America/Cancun"
+}
+
+# Chihuahua pasó a la zona centro el 30 de octubre de 2022, y el catálogo solo trae el huso de hoy.
+# Sus municipios con «Tiempo del Centro en Frontera» (Juárez y vecinos) siguen la hora de El Paso.
+HUSO_HORARIOS_CHIHUAHUA = {
+    'Tiempo del Centro': "America/Chihuahua",
+    'Tiempo del Centro en Frontera': "America/Ciudad_Juarez",
 }
 
 
@@ -45,9 +52,10 @@ def _pytz_timezone(tz):
 
 
 def get_timezone(codigo_postal):
-    tz = HUSO_HORARIOS[
-        codigo_postal_uso_horario(codigo_postal)
-    ]
+    huso = codigo_postal_uso_horario(codigo_postal)
+    tz = HUSO_HORARIOS[huso]
+    if codigo_postal_estado(codigo_postal) == 'CHH':
+        tz = HUSO_HORARIOS_CHIHUAHUA.get(huso, tz)
 
     return _pytz_timezone(tz)
 

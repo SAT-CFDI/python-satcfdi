@@ -683,7 +683,7 @@ class SAT(PAC):
     def _validate(self, cfdi, certificate, num_certificate, rfc, seal, date: datetime, postal_code, stamp_version):
         if not date.tzinfo:
             # debe corresponder con la hora local donde se expide el comprobante
-            date = date.replace(tzinfo=get_timezone(postal_code))
+            date = get_timezone(postal_code).localize(date)
 
         if stamp_version == "1.0":
             verify_fn = Certificate.verify_sha1
@@ -713,7 +713,7 @@ class SAT(PAC):
         # Timbre
         timbre = cfdi["Complemento"]["TimbreFiscalDigital"]
         # debe corresponder con la hora de la Zona Centro del Sistema de Horario en México.
-        stamp_date = timbre["FechaTimbrado"].replace(tzinfo=MEXICO_TZ)
+        stamp_date = MEXICO_TZ.localize(timbre["FechaTimbrado"].replace(tzinfo=None))
 
         if not timbre["Version"] == stamp_version:
             return False

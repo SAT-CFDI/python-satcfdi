@@ -91,12 +91,12 @@ def validar(ficticios, tmp_path):
         yield lambda xml: SAT().validate(CFDI.from_string(xml))
 
 
-def _factura(emisor):
+def _factura(emisor, lugar_expedicion="56820", fecha=FECHA):
     """CFDI 4.0: lleva el timbre 1.1."""
     factura = cfdi40.Comprobante(
         emisor=cfdi40.Emisor(rfc=emisor.rfc, nombre=emisor.legal_name, regimen_fiscal="601"),
-        lugar_expedicion="56820",
-        fecha=FECHA,
+        lugar_expedicion=lugar_expedicion,
+        fecha=fecha,
         receptor=cfdi40.Receptor(
             rfc="KIJ0906199R1",
             nombre="RECEPTOR FICTICIO",
@@ -138,12 +138,12 @@ def _retencion(emisor):
     return retencion
 
 
-def _timbrar(documento, firmante, rfc_pac=None, numero=None):
+def _timbrar(documento, firmante, rfc_pac=None, numero=None, fecha=FECHA + timedelta(minutes=5)):
     """Timbra con cualquier sello, como puede hacerlo a mano un emisor. Sin `rfc_pac`, timbre 1.0."""
     timbre = CFDI({
         "Version": "1.0" if rfc_pac is None else "1.1",
         "UUID": "00000000-0000-4000-8000-000000000001",
-        "FechaTimbrado": FECHA + timedelta(minutes=5),
+        "FechaTimbrado": fecha,
         "SelloCFD": documento["Sello"],
         "NoCertificadoSAT": numero or firmante.certificate_number,
         "SelloSAT": "",
