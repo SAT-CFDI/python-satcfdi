@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import io
 import os
+import random
 from unittest import mock
 from zipfile import ZipInfo
 
@@ -49,6 +50,14 @@ def test_calculate_code():
     assert _calculate_code(signer) == b'g3dhTGuMM+KZoCQ37nuuG9IUzKk='
     signer = get_signer("IAÑL750210963")
     assert len(_calculate_code(signer)) == len(_calculate_code_random())
+
+
+def test_calculate_code_random():
+    """El código no debe poder repetirse a partir de la semilla de `random`."""
+    random.seed(1)
+    code = _calculate_code_random()
+    random.seed(1)
+    assert _calculate_code_random() != code
 
 
 generacion = [

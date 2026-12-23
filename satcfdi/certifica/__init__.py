@@ -3,7 +3,7 @@ import hashlib
 import io
 import os.path
 from datetime import datetime
-from random import randbytes
+from secrets import token_bytes
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -233,4 +233,4 @@ def _calculate_code(certificate: Certificate):
 
 
 def _calculate_code_random():
-    return base64.b64encode(randbytes(20))
+    return base64.b64encode(token_bytes(20))
