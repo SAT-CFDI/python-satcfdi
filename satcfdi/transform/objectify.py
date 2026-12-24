@@ -8489,9 +8489,11 @@ def signature_type0(cls, node):
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}SignatureValue')
     self['SignatureValue'] = signature_value0(cls, el)
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}KeyInfo')
-    self['KeyInfo'] = key_info0(cls, el)
+    if el is not None:
+        self['KeyInfo'] = key_info0(cls, el)
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}Object')
-    self['Object'] = object0(cls, el)
+    if el is not None:
+        self['Object'] = [object0(cls, n) for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}Object')]
     if (a := node.attrib.get('Id')) is not None:
         self['Id'] = a
     return self
@@ -8507,8 +8509,7 @@ def signed_info0(cls, node):
     self['CanonicalizationMethod'] = canonicalization_method0(cls, el)
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}SignatureMethod')
     self['SignatureMethod'] = signature_method0(cls, el)
-    el = node.find('{http://www.w3.org/2000/09/xmldsig#}Reference')
-    self['Reference'] = reference0(cls, el)
+    self['Reference'] = [reference0(cls, n) for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}Reference')]
     if (a := node.attrib.get('Id')) is not None:
         self['Id'] = a
     return self
@@ -8526,7 +8527,8 @@ def signature_method0(cls, node):
 def reference0(cls, node):
     self = ScalarMap()
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}Transforms')
-    self['Transforms'] = transforms0(cls, el)
+    if el is not None:
+        self['Transforms'] = transforms0(cls, el)
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}DigestMethod')
     self['DigestMethod'] = digest_method0(cls, el)
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}DigestValue')
@@ -8540,8 +8542,7 @@ def reference0(cls, node):
     return self
 def transforms0(cls, node):
     self = ScalarMap()
-    el = node.find('{http://www.w3.org/2000/09/xmldsig#}Transform')
-    self['Transform'] = transform0(cls, el)
+    self['Transform'] = [transform0(cls, n) for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}Transform')]
     return self
 def transform0(cls, node):
     self = {n.tag.rsplit('}', 1)[-1]: cfdi_objectify.get(n.tag, default_objectify)(cls, n) for n in node}
@@ -8592,7 +8593,8 @@ def key_value0(cls, node):
 def retrieval_method0(cls, node):
     self = ScalarMap()
     el = node.find('{http://www.w3.org/2000/09/xmldsig#}Transforms')
-    self['Transforms'] = transforms0(cls, el)
+    if el is not None:
+        self['Transforms'] = transforms0(cls, el)
     if (a := node.attrib.get('URI')) is not None:
         self['URI'] = a
     if (a := node.attrib.get('Type')) is not None:
@@ -8635,8 +8637,7 @@ def pgpdata0(cls, node):
     return self
 def spkid_ata0(cls, node):
     self = {n.tag.rsplit('}', 1)[-1]: cfdi_objectify.get(n.tag, default_objectify)(cls, n) for n in node}
-    el = node.find('{http://www.w3.org/2000/09/xmldsig#}SPKISexp')
-    self['SPKISexp'] = el.text
+    self['SPKISexp'] = [n.text for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}SPKISexp')]
     return self
 def object0(cls, node):
     self = {n.tag.rsplit('}', 1)[-1]: cfdi_objectify.get(n.tag, default_objectify)(cls, n) for n in node}
@@ -8649,15 +8650,13 @@ def object0(cls, node):
     return self
 def manifest_type0(cls, node):
     self = ScalarMap()
-    el = node.find('{http://www.w3.org/2000/09/xmldsig#}Reference')
-    self['Reference'] = reference0(cls, el)
+    self['Reference'] = [reference0(cls, n) for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}Reference')]
     if (a := node.attrib.get('Id')) is not None:
         self['Id'] = a
     return self
 def signature_properties_type0(cls, node):
     self = ScalarMap()
-    el = node.find('{http://www.w3.org/2000/09/xmldsig#}SignatureProperty')
-    self['SignatureProperty'] = signature_property0(cls, el)
+    self['SignatureProperty'] = [signature_property0(cls, n) for n in node.iterfind('{http://www.w3.org/2000/09/xmldsig#}SignatureProperty')]
     if (a := node.attrib.get('Id')) is not None:
         self['Id'] = a
     return self
@@ -8699,7 +8698,8 @@ def cancelacion0(cls, node):
     el = node.find('{http://cancelacfd.sat.gob.mx}Folios')
     self['Folios'] = [folio0(cls, n) for n in el.iterfind('{http://cancelacfd.sat.gob.mx}Folio')]
     el = node.find('{http://cancelacfd.sat.gob.mx}Signature')
-    self['Signature'] = signature_type0(cls, el)
+    if el is not None:
+        self['Signature'] = signature_type0(cls, el)
     self['RfcEmisor'] = node.attrib['RfcEmisor']
     self['Fecha'] = datetime.fromisoformat(node.attrib['Fecha'])
     return self
@@ -8716,7 +8716,8 @@ def cancelacion1(cls, node):
     el = node.find('{http://www.sat.gob.mx/esquemas/retencionpago/1}Folios')
     self['Folios'] = [folio1(cls, n) for n in el.iterfind('{http://www.sat.gob.mx/esquemas/retencionpago/1}Folio')]
     el = node.find('{http://www.sat.gob.mx/esquemas/retencionpago/1}Signature')
-    self['Signature'] = signature_type0(cls, el)
+    if el is not None:
+        self['Signature'] = signature_type0(cls, el)
     self['RfcEmisor'] = node.attrib['RfcEmisor']
     self['Fecha'] = datetime.fromisoformat(node.attrib['Fecha'])
     return self
@@ -8734,7 +8735,8 @@ def solicitud_aceptacion_rechazo0(cls, node):
     if el is not None:
         self['Folios'] = [folios0(cls, n) for n in node.iterfind('{http://cancelacfd.sat.gob.mx}Folios')]
     el = node.find('{http://cancelacfd.sat.gob.mx}Signature')
-    self['Signature'] = signature_type0(cls, el)
+    if el is not None:
+        self['Signature'] = signature_type0(cls, el)
     if (a := node.attrib.get('RfcReceptor')) is not None:
         self['RfcReceptor'] = a
     if (a := node.attrib.get('RfcPacEnviaSolicitud')) is not None:

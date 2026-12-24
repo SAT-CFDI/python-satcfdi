@@ -8969,7 +8969,8 @@ def spkid_ata0(name, data):
         if hasattr(v, 'tag'):
             self.append(cfdi_xmlify[v.tag](v))
     el = data['SPKISexp']
-    self.append(simple_element('{http://www.w3.org/2000/09/xmldsig#}SPKISexp', nsmap={'ds': 'http://www.w3.org/2000/09/xmldsig#'}, text=el))
+    for r in iterate(el):
+        self.append(simple_element('{http://www.w3.org/2000/09/xmldsig#}SPKISexp', nsmap={'ds': 'http://www.w3.org/2000/09/xmldsig#'}, text=r))
     return self
 def object0(name, data):
     self = Element('{%s}%s' % ('http://www.w3.org/2000/09/xmldsig#', name), nsmap=data.get('_nsmap') or {'ds': 'http://www.w3.org/2000/09/xmldsig#'})
