@@ -114,6 +114,10 @@ def test_create_invoice(rfc, xml_file, traslados, retenciones, total):
     with mock.patch(f'{module}.transform.SAT_Certificate_Store', SAT_Certificate_Store_Pruebas), \
             mock.patch(f'{module}.pacs.sat.SAT.recover_certificate', from_no_certificado), \
             mock.patch(f'{module}.models.Certificate.rfc_pac', "SAT970701NN3"):
+        # Stamped 10 days after Fecha: outside the 72 hours
+        assert not sat.validate(invoice)
+
+        stamp_v11(invoice, signer=signer, date=datetime(year=2020, month=1, day=2))
         ver = sat.validate(invoice)
         assert ver
 
