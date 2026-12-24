@@ -53,7 +53,7 @@ def test_pac_sat_cfdi():
 
         cfdi = CFDI({
             "Emisor": {
-                "Rfc": 'RFC_EMISOR'
+                "Rfc": 'RFC&EMISOR'
             },
             "Receptor": {
                 "Rfc": 'RFC_RECEPTOR'
@@ -79,7 +79,7 @@ def test_pac_sat_cfdi():
         print(mk.call_args.kwargs)
         assert mk.call_args.kwargs == {
             'url': 'https://pruebacfdiconsultaqr.cloudapp.net/ConsultaCFDIService.svc',
-            'data': '<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/"><Body><tem:Consulta><tem:expresionImpresa><![CDATA[?re=RFC_EMISOR&rr=RFC_RECEPTOR&tt=123456.00&id=6114cfd0-87d2-45b8-99b1-7c19475c9cda]]></tem:expresionImpresa></tem:Consulta></Body></Envelope>',
+            'data': '<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/"><Body><tem:Consulta><tem:expresionImpresa><![CDATA[?re=RFC%26EMISOR&rr=RFC_RECEPTOR&tt=123456.00&id=6114cfd0-87d2-45b8-99b1-7c19475c9cda]]></tem:expresionImpresa></tem:Consulta></Body></Envelope>',
             'headers': {
                 'Content-type': 'text/xml;charset="utf-8"',
                 'Accept': 'text/xml',

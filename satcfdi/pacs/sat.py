@@ -10,6 +10,7 @@ import logging
 import requests
 import warnings
 import unicodedata
+from urllib.parse import quote
 from uuid import UUID
 from lxml import etree
 from ..cfdi import CFDI
@@ -585,6 +586,11 @@ class SAT(PAC):
         rfc_receptor = cfdi["Receptor"]["Rfc"]
         total = cfdi["Total"]
         uuid = cfdi["Complemento"]["TimbreFiscalDigital"]["UUID"]
+
+        rfc_emisor = quote(str(rfc_emisor), safe='')
+        rfc_receptor = quote(str(rfc_receptor), safe='')
+        total = quote(str(total), safe='')
+        uuid = quote(str(uuid), safe='')
 
         template = f'<Envelope xmlns="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/"><Body><tem:Consulta><tem:expresionImpresa>' \
                    f'<![CDATA[?re={rfc_emisor}&rr={rfc_receptor}&tt={total}&id={uuid}]]>' \
