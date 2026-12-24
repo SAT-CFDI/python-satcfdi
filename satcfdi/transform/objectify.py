@@ -13818,10 +13818,10 @@ def impuestos_locales0(cls, node):
     self.tag = node.tag
     el = node.find('{http://www.sat.gob.mx/implocal}RetencionesLocales')
     if el is not None:
-        self['RetencionesLocales'] = retenciones_locales0(cls, el)
+        self['RetencionesLocales'] = [retenciones_locales0(cls, n) for n in node.iterfind('{http://www.sat.gob.mx/implocal}RetencionesLocales')]
     el = node.find('{http://www.sat.gob.mx/implocal}TrasladosLocales')
     if el is not None:
-        self['TrasladosLocales'] = traslados_locales0(cls, el)
+        self['TrasladosLocales'] = [traslados_locales0(cls, n) for n in node.iterfind('{http://www.sat.gob.mx/implocal}TrasladosLocales')]
     self['Version'] = node.attrib['version']
     self['TotaldeRetenciones'] = Decimal(node.attrib['TotaldeRetenciones'])
     self['TotaldeTraslados'] = Decimal(node.attrib['TotaldeTraslados'])
