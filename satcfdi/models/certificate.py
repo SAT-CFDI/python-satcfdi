@@ -5,7 +5,7 @@ from typing import Literal
 
 from OpenSSL import crypto
 from OpenSSL.crypto import X509
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import PublicFormat, Encoding
@@ -189,7 +189,13 @@ class Certificate:
 
     def _verify(self, data, signature, algorithm) -> bool:
         try:
-            self.public_key().verify(
+            public_key = self.public_key()
+        except (UnsupportedAlgorithm, crypto.Error):  # llave de un algoritmo que cryptography u OpenSSL no conocen
+            return False
+        if not isinstance(public_key, rsa.RSAPublicKey):
+            return False
+        try:
+            public_key.verify(
                 signature=signature,
                 data=data,
                 padding=padding.PKCS1v15(),
