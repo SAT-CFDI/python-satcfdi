@@ -23,6 +23,14 @@ complement_order = {
     "TimbreFiscalDigital": 1
 }
 
+# Para dar ancho a una celda, weasyprint prueba el texto en cada punto donde se puede cortar, y en cada
+# prueba acomoda de nuevo todo lo que falta (issue 3001 de WeasyPrint): con un corte entre cada carácter,
+# un sello largo tarda minutos. Un <wbr> parte el texto en tramos que se miden por separado.
+# Hasta BAA_SIN_PARTIR caracteres el texto sale como siempre: un sello RSA de 2048 bits mide 344
+# y la cadena original de su timbre, 443.
+BAA_SIN_PARTIR = 512
+BAA_TRAMO = 16
+
 
 def finalize(s):
     if s is None:
@@ -148,8 +156,12 @@ class CFDIEnvironment(Environment):
 
         @self.filter
         def baa(s):
-            r = "&#8203;".join(html_escape(str(s)))
-            return do_mark_safe(r)
+            s = html_escape(str(s))
+            if len(s) <= BAA_SIN_PARTIR:
+                return do_mark_safe("&#8203;".join(s))
+
+            tramos = (s[i:i + BAA_TRAMO] for i in range(0, len(s), BAA_TRAMO))
+            return do_mark_safe("&#8203;<wbr>".join("&#8203;".join(t) for t in tramos))
 
         @self.filter
         def code(s):
