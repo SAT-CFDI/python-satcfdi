@@ -14,7 +14,7 @@ If you discover a security vulnerability in this project, please report it respo
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-Instead, send an email to [satcfdi@outlook.com](mailto:satcfdi@outlook.com) with:
+Instead, send an email to [satcfdi@hotmail.com](mailto:satcfdi@hotmail.com) with:
 
 - A description of the vulnerability
 - Steps to reproduce the issue
