@@ -745,7 +745,7 @@ class SAT(PAC):
             return False
 
         # El rango de la fecha de generación no debe de ser mayor a 72 horas para la emisión del timbre.
-        if not date <= stamp_date + timedelta(hours=72):
+        if not date - timedelta(hours=72) <= stamp_date <= date + timedelta(hours=72):
             return False
 
         return True
