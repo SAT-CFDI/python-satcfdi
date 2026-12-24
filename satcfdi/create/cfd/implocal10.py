@@ -68,8 +68,8 @@ class ImpuestosLocales(CFDI):
             self,
             total_de_retenciones: Decimal | int,
             total_de_traslados: Decimal | int,
-            retenciones_locales: RetencionesLocales | dict = None,
-            traslados_locales: TrasladosLocales | dict = None,
+            retenciones_locales: RetencionesLocales | dict | Sequence[RetencionesLocales | dict] = None,
+            traslados_locales: TrasladosLocales | dict | Sequence[TrasladosLocales | dict] = None,
     ): 
         super().__init__({
             'Version': self.version,

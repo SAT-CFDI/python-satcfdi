@@ -11,6 +11,8 @@
   <cfdi:Complemento>
     <implocal:ImpuestosLocales version="1.0" TotaldeRetenciones="5678.90" TotaldeTraslados="1234.56">
       <implocal:RetencionesLocales ImpLocRetenido="123.45" TasadeRetencion="456.78" Importe="678.90"/>
+      <implocal:RetencionesLocales ImpLocRetenido="123.45" TasadeRetencion="456.78" Importe="678.90"/>
+      <implocal:TrasladosLocales ImpLocTrasladado="234.56" TasadeTraslado="567.89" Importe="789.12"/>
       <implocal:TrasladosLocales ImpLocTrasladado="234.56" TasadeTraslado="567.89" Importe="789.12"/>
     </implocal:ImpuestosLocales>
   </cfdi:Complemento>

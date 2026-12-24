@@ -14571,10 +14571,12 @@ def impuestos_locales0(name, data):
     self = Element('{%s}%s' % ('http://www.sat.gob.mx/implocal', name), nsmap=col.nsmap)
     el = data.get('RetencionesLocales')
     if el is not None:
-        self.append(retenciones_locales0('RetencionesLocales', el))
+        for r in iterate(el):
+            self.append(retenciones_locales0('RetencionesLocales', r))
     el = data.get('TrasladosLocales')
     if el is not None:
-        self.append(traslados_locales0('TrasladosLocales', el))
+        for r in iterate(el):
+            self.append(traslados_locales0('TrasladosLocales', r))
     self.attrib['version'] = data['Version']
     self.attrib['TotaldeRetenciones'] = fmt_decimal(data['TotaldeRetenciones'])
     self.attrib['TotaldeTraslados'] = fmt_decimal(data['TotaldeTraslados'])
