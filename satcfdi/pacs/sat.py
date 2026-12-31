@@ -14,12 +14,14 @@ from urllib.parse import quote
 from uuid import UUID
 from lxml import etree
 from ..cfdi import CFDI
+from OpenSSL import crypto
 from .. import __version__
 from functools import cache
 from itertools import islice
 from lxml.etree import QName
 from packaging import version
 from bs4 import BeautifulSoup
+from cryptography import x509
 from abc import abstractmethod
 from enum import IntEnum, Enum
 from collections.abc import Sequence
@@ -696,9 +698,15 @@ class SAT(PAC):
         else:
             verify_fn = Certificate.verify_sha256
 
-        cert = Certificate.load_certificate(
-            base64.b64decode(certificate)
-        )
+        # El certificado y el sello los escribe quien manda el comprobante: puede que no se puedan leer.
+        try:
+            cert = Certificate.load_certificate(
+                base64.b64decode(certificate)
+            )
+            cert.certificate.to_cryptography()  # así lo lee verify_certificate, y es más estricto que OpenSSL
+            signature = base64.b64decode(seal)
+        except (ValueError, crypto.Error, x509.InvalidVersion):
+            return False
 
         if not verify_certificate(cert, at=date):
             return False
@@ -712,7 +720,7 @@ class SAT(PAC):
         if not verify_fn(
                 self=cert,
                 data=cfdi.cadena_original().encode(),
-                signature=base64.b64decode(seal)
+                signature=signature
         ):
             return False
 
@@ -729,6 +737,7 @@ class SAT(PAC):
 
         # El timbre solo vale si lo firmó un PAC con un certificado emitido por el SAT.
         try:
+            signature_sat = base64.b64decode(timbre["SelloSAT"])
             cert_sat = self.recover_certificate(
                 no_certificado=timbre["NoCertificadoSAT"]
             )
@@ -746,7 +755,7 @@ class SAT(PAC):
         if not verify_fn(
                 self=cert_sat,
                 data=timbre.cadena_original().encode(),
-                signature=base64.b64decode(timbre["SelloSAT"])
+                signature=signature_sat
         ):
             return False
 

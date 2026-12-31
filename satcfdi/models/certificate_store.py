@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from datetime import datetime
 
 from cryptography import x509
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric import padding
 from pytz import utc
 
@@ -55,7 +55,8 @@ class CertificateStore:
                 validate_date(parent_cert)
                 signing_cert = parent_cert
 
-        except (IndexError, KeyError, InvalidSignature, ValueError) as ex:
+        except (IndexError, KeyError, InvalidSignature, ValueError, TypeError, UnsupportedAlgorithm) as ex:
+            # TypeError: firma sin digestión (Ed25519, ML-DSA); UnsupportedAlgorithm: algoritmo que cryptography no conoce
             return False
 
     @classmethod
