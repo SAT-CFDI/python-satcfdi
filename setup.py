@@ -93,7 +93,7 @@ setuptools.setup(
         'pytz >= 2022.7',
         'xlsxwriter >= 3.0.0',
         'pyOpenSSL >= 22.0.0',
-        'qrcode[pil] >= 8.3',
+        'qrcode[pil] >= 8.3.1',
         'tabulate >= 0.9.0',
         'packaging >= 21.0',
         'beautifulsoup4 > 4.11.0'
