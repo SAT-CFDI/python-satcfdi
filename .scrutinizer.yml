@@ -11,7 +11,7 @@ build:
     analysis:
       project_setup:
         override:
-        - 'true'
+        - command: python -m pip install setuptools
       tests:
         override:
         - py-scrutinizer-run
@@ -20,6 +20,7 @@ build:
     tests:
       project_setup:
         override:
+        - command: python -m pip install setuptools
         - command: pip install .[test]
       tests:
         override:
